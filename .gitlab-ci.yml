@@ -3,21 +3,16 @@ stages:
   - merge
   - deploy
 
-variables:
-  DOCKER_DRIVER: overlay2
-  PYTHONUNBUFFERED: "1"
-
 # -----------------------------
-# 1. Тестирование в Docker
+# 1. Тестирование без docker build
 # -----------------------------
 test_job:
   stage: test
-  image: docker:latest
-  services:
-    - docker:dind
+  image: python:3.11
+  before_script:
+    - pip install -r requirements.txt
   script:
-    - docker build -t app-test .
-    - docker run app-test pytest -c pytest.ini
+    - pytest -c pytest.ini
   rules:
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
       when: on_success
@@ -55,12 +50,7 @@ deploy_prod:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - echo "Deploying to $deploy_ip:$deploy_path"
-
-    # 1. Обновляем код
     - ssh -i ~/.ssh/id_rsa root@$deploy_ip "cd $deploy_path && git pull origin master"
-
-    # 2. Перезапускаем контейнеры
     - ssh -i ~/.ssh/id_rsa root@$deploy_ip "cd $deploy_path && docker compose pull && docker compose up -d"
-
   only:
     - master
