@@ -3,7 +3,6 @@ from fastapi import APIRouter
 
 router = APIRouter()
 
-
 # @router.get("/login", tags=["login"])
 # async def login():
 
