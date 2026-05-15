@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     PG_URL: str
     PG_USER: str
     PG_PASSWORD: str
+    SALT: str
+
 
 
 settings = Settings()

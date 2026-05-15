@@ -1,13 +1,13 @@
 from fastapi import APIRouter
-from app.schemas.auth import Login
-from app.services.auth import login
+from app.schemas.auth import Registration
+from app.services.auth import registration
 
 router = APIRouter()
 
-@router.get("/login", tags=["login"])
-async def login(data: Login):
-    return await login(data)
 
+@router.get("/registration")
+async def registration(data: Registration):
+    return await registration(data)
 
 
 @router.get("/health")
