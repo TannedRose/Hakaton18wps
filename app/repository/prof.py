@@ -1,4 +1,4 @@
-from db.models import Profile
+from app.db.models import Profile
 from app.db.session import LocalSession
 
 async def add_profile(data) -> Profile:

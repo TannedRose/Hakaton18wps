@@ -1,9 +1,9 @@
 from fastapi import APIRouter
-from services.prof import new_profile
-from db.models import Profile
+from app.services.prof import new_profile
+from app.db.models import Profile
 
 router = APIRouter()
 
 @router.post("/profile")
-async def profile(data: Profile):
+async def profile(data: str):
     return await new_profile(data)

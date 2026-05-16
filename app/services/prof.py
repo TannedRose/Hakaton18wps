@@ -1,5 +1,5 @@
-from repository.prof import add_profile
-from db.models import Profile
+from app.repository.prof import add_profile
+from app.db.models import Profile
 
 async def new_profile(data: Profile):
     prof = await add_profile(data)
