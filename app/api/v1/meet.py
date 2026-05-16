@@ -1,6 +1,6 @@
 from fastapi import APIRouter
-from services.meet import new_meet
-from db.models import Meeting
+from app.services.meet import new_meet
+from app.schemas.meet import Meeting
 
 router = APIRouter()
 

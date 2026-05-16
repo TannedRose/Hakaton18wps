@@ -1,4 +1,4 @@
-from db.models import Meeting
+from app.db.models import Meeting
 from app.db.session import LocalSession
 
 async def add_meet(data) -> Meeting:
@@ -6,7 +6,6 @@ async def add_meet(data) -> Meeting:
         stmt = (
             Meeting(title = data.title,
                     description = data.description,
-                    starts_at = data.starts_at,
                     ends_at = data.ends_at,
                     created_by = data.created_by
             )

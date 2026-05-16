@@ -1,5 +1,5 @@
-from repository.meet import add_meet
-from db.models import Meeting
+from app.repository.meet import add_meet
+from app.db.models import Meeting
 
 async def new_meet(data: Meeting):
     meet = await add_meet(data)

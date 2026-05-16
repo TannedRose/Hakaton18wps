@@ -51,7 +51,6 @@ class Meeting(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    starts_at: Mapped[datetime] = mapped_column(nullable=False, index=True)
     ends_at: Mapped[Optional[datetime]] = mapped_column(nullable=True)
     created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"),nullable=True, index=True)
 
