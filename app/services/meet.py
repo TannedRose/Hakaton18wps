@@ -7,9 +7,8 @@ from app.validators.password import get_current_user
 
 
 async def new_meet(data: MeetingSchema, current_user: dict = Depends(get_current_user)):
-    user = await get_user_by_login(current_user['login'])
-    meet = await add_meet(data, user.id)
+    meet = await add_meet(data)
     if meet is not None:
-        return {"id": data.id, "name": data.title}
+        return {"id": meet.id, "title": meet.title, "description": meet.description}
     else:
         return {"ok": False}
