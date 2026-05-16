@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.services.prof import new_profile
-from app.db.models import Profile
+from app.schemas.profile import Profile
 
 router = APIRouter()
 
