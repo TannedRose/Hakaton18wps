@@ -19,7 +19,7 @@ async def register(data: Registration):
     return await registration(data)
 
 @router.post("/login")
-async def login_user(data: OAuth2PasswordRequestForm = Depends()):
+async def login_user(data: Login):
     return await login(data)
 
 @router.get("/user/{login}")

@@ -36,15 +36,14 @@ async def get_user(login: str):
 
 access_security = JwtAccessBearer(secret_key=settings.SECRET_KEY)
 
-async def login(data: OAuth2PasswordRequestForm = Depends()) -> dict[str, str]:
-    user = await get_user_by_login(data.username)
+async def login(data: Login) -> dict[str, str]:
+    user = await get_user_by_login(data.login)
     if await verify_password(data.password, user.password_hash):
-    #     return {"access_token" :access_security.create_access_token(subject={"id": user.id, "login": user.nickname})}
         refresh_token_expires = datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         refresh_token = create_refresh_token(
         data={"sub": user.nickname}, expires_delta=refresh_token_expires
         )
-        await update_refresh_token(data.username, refresh_token)
+        await update_refresh_token(data.login, refresh_token)
         return {
           "refresh_token": refresh_token,
           "token_type": "bearer"
