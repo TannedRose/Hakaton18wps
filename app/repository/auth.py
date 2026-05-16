@@ -1,28 +1,10 @@
-import base64
-import hashlib
-
 from sqlalchemy import select
 
 from app.db.models import User
 from app.db.session import LocalSession
-from settings import settings
+from app.validators.password import hash_password
 
 
-async def hash_password_sha256_salt(password: str) -> dict:
-    salt = settings.SALT
-
-    # Добавляем соль к паролю (конкатенация)
-    salted_password = password.encode('utf-8') + salt
-
-    # Хэшируем SHA-256
-    hash_obj = hashlib.sha256(salted_password)
-    password_hash = hash_obj.digest()
-
-    # Возвращаем соль и хеш (оба нужно хранить в БД)
-    return {
-        'salt': base64.b64encode(salt).decode('utf-8'),
-        'hash': base64.b64encode(password_hash).decode('utf-8')
-    }
 
 async def is_user_exists(login: str) -> bool:
     async with LocalSession() as session:
@@ -36,11 +18,27 @@ async def is_user_exists(login: str) -> bool:
 
         return user_id is not None
 
-async def add_user(data: User):
+async def add_user(data) -> User:
     async with LocalSession() as session:
-        stmt = (
+        print(data.password)
+        hashed_password = await hash_password(data.password)
+        user = (
             User(
-                nickname=data.nickname,
-                password_hash=
+                nickname=data.login,
+                password_hash=hashed_password,
             )
         )
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+        return user
+
+async def get_user_by_login(login: str) -> User:
+    async with LocalSession() as session:
+        stmt = (
+            select(User)
+            .where(User.nickname == login)
+        )
+        result = await session.execute(stmt)
+        user = result.scalar()
+        return user

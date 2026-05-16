@@ -14,8 +14,10 @@ class Settings(BaseSettings):
     )
     PG_URL: str
     PG_USER: str
-    PG_PASSWORD: str
-    SALT: str
+    PG_PASS: str
+    SECRET_KEY: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
+    ALGORITHM: str
 
 
 
