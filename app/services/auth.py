@@ -1,27 +1,39 @@
 import datetime
 
 import jwt
-from fastapi import HTTPException, Depends
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import HTTPException
 from fastapi_jwt import JwtAccessBearer
 
-from app.db.session import AsyncSession
 
 from app.schemas.auth import RegistrationSchema, LoginSchema
 
-from app.repository.auth import add_user, is_user_exists, get_user_by_login, get_refresh_token, update_refresh_token
+from app.repository.auth import add_user, is_user_exists, update_refresh_token, \
+    is_tg_exists, is_email_exists
+from app.repository.user import get_user_by_login
 from app.validators.password import verify_password, create_refresh_token, create_access_token
 from settings import settings
 
+access_security = JwtAccessBearer(secret_key=settings.SECRET_KEY)
 
 async def registration(data: RegistrationSchema):
     if await is_user_exists(data.login):
         raise HTTPException(status_code=400, detail="User already exists")
+
+    if data.telegram:
+        if await is_tg_exists(data.telegram):
+            raise HTTPException(status_code=400, detail="Telegram already exists")
+
+    if data.email:
+        if await is_email_exists(data.email):
+            raise HTTPException(status_code=400, detail="Email already exists")
+
     refresh_token_expires = datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     refresh_token = create_refresh_token(
         data={"sub": data.login}, expires_delta=refresh_token_expires
     )
+
     user = await add_user(data, refresh_token)
+
     if user is not None:
         return {"refresh_token": refresh_token}
     else:
@@ -34,7 +46,6 @@ async def get_user(login: str):
     else:
         raise HTTPException(status_code=400, detail="User does not exist")
 
-access_security = JwtAccessBearer(secret_key=settings.SECRET_KEY)
 
 async def login(data: LoginSchema) -> dict[str, str]:
     user = await get_user_by_login(data.login)
@@ -46,7 +57,6 @@ async def login(data: LoginSchema) -> dict[str, str]:
         await update_refresh_token(user.nickname, refresh_token)
         return {
           "refresh_token": refresh_token,
-          "token_type": "bearer"
         }
 
     else:
@@ -81,4 +91,5 @@ async def refresh(refresh_token) -> dict[str, str]:
     new_access_token = create_access_token(data={"sub": user.nickname})
 
 
-    return {"access_token": new_access_token, "token_type": "bearer"}
+    return {"access_token": new_access_token}
+
