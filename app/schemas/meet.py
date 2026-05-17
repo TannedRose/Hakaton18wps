@@ -7,4 +7,3 @@ class MeetingSchema(BaseModel):
     title: str
     description: str
     ends_at: datetime
-    created_by: int
