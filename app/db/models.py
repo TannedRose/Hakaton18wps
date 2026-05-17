@@ -34,21 +34,35 @@ class User(Base):
     )
 
 
-
 class Profile(Base):
     __tablename__ = "profiles"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     tags: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True, default=list)
 
     user: Mapped["User"] = relationship("User", back_populates="profiles")
-    meeting_memberships: Mapped[List["MeetingMember"]] = relationship(
-        "MeetingMember", back_populates="profile", cascade="all, delete-orphan"
-    )
 
+    meeting_memberships: Mapped[List["MeetingMember"]] = relationship(
+        "MeetingMember",
+        back_populates="profile",
+        foreign_keys="[MeetingMember.profile_id]",
+        cascade="all, delete-orphan"
+    )
+    # Членства в митингах, которые этот профиль создал
+    created_memberships: Mapped[List["MeetingMember"]] = relationship(
+        "MeetingMember",
+        back_populates="creator",
+        foreign_keys="[MeetingMember.created_by]",
+    )
+    # Митинги, созданные этим профилем
+    created_meetings: Mapped[List["Meeting"]] = relationship(
+        "Meeting",
+        back_populates="creator",
+        foreign_keys="[Meeting.created_by]",
+    )
 
 
 class Meeting(Base):
@@ -57,13 +71,13 @@ class Meeting(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    ends_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True
-    )
+    ends_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("profiles.id"), nullable=True, index=True)
 
     creator: Mapped[Optional["Profile"]] = relationship(
-        "Profile", back_populates="created_meetings"
+        "Profile",
+        back_populates="created_meetings",  # ✅ теперь совпадает с Profile.created_meetings
+        foreign_keys=[created_by]
     )
     members: Mapped[List["MeetingMember"]] = relationship(
         "MeetingMember", back_populates="meeting", cascade="all, delete-orphan"
@@ -79,23 +93,32 @@ class MeetingMember(Base):
     role: Mapped[MemberRole] = mapped_column(
         SQLAlchemyEnum(MemberRole), nullable=False, default=MemberRole.MEMBER
     )
+    created_by: Mapped[int] = mapped_column(ForeignKey('profiles.id'), nullable=False)
 
     meeting: Mapped["Meeting"] = relationship("Meeting", back_populates="members")
-    profile: Mapped["Profile"] = relationship("Profile", back_populates="meeting_memberships")
+    profile: Mapped["Profile"] = relationship(
+        "Profile",
+        back_populates="meeting_memberships",
+        foreign_keys=[profile_id]
+    )
+    creator: Mapped["Profile"] = relationship(
+        "Profile",
+        back_populates="created_memberships",  # ✅ совпадает с Profile.created_memberships
+        foreign_keys=[created_by]
+    )
 
     __table_args__ = (
         UniqueConstraint('meeting_id', 'profile_id', name='uq_meeting_profile'),
     )
 
+
 class Friend(Base):
     __tablename__ = 'friends'
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),nullable=False)
-    friend_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    friend_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     accept: Mapped[bool] = mapped_column(nullable=True)
 
     user = relationship('User', foreign_keys=[user_id], back_populates='friends')
     friend = relationship('User', foreign_keys=[friend_id])
-
