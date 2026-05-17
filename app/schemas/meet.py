@@ -10,4 +10,6 @@ class MeetingSchema(BaseModel):
     created_by: int
 
 class JoinToMeetingSchema(BaseModel):
-    id: int
+    profile_id: int
+    meeting_id: int
+
