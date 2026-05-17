@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Security, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm, HTTPBearer, HTTPAuthorizationCredentials
 
 from app.db.models import User
-from app.repository.auth import get_user_by_login
+from app.repository.user import get_user_by_login
 from app.schemas.auth import RegistrationSchema, LoginSchema
 from app.services.auth import registration, get_user, login, refresh
 from app.validators.password import get_current_user

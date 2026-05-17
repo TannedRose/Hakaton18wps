@@ -2,7 +2,7 @@ from typing import List
 
 from sqlalchemy import select
 
-from app.db.models import Meeting, MeetingMember
+from app.db.models import Meeting, MeetingMember, MemberRole
 from app.db.session import LocalSession
 from app.schemas.meet import MeetingSchema, JoinToMeetingSchema
 from app.validators.time import ensure_msk
@@ -23,11 +23,12 @@ async def add_meet(data: MeetingSchema) -> Meeting:
         await session.refresh(stmt)
         return stmt
 
-async def add_member(meet_data: JoinToMeetingSchema) -> MeetingMember:
+async def add_member(meet_data: JoinToMeetingSchema, role: MemberRole) -> MeetingMember:
      async with LocalSession() as session:
         stmt = (
             MeetingMember(meeting_id = meet_data.meeting_id,
-                          profile_id = meet_data.profile_id
+                          profile_id = meet_data.profile_id,
+                          role = role
             )
         )
         session.add(stmt)
