@@ -8,3 +8,6 @@ class MeetingSchema(BaseModel):
     description: str
     ends_at: datetime
     created_by: int
+
+class JoinToMeetingSchema(BaseModel):
+    id: int
