@@ -18,4 +18,5 @@ async def join_user(meet_data: JoinToMeetingSchema):
 
 @router.get("/meeting/{id}")
 async def get_all_meeting_members(id: int):
+    """Получение списка id всех юзеров на мите"""
     return await get_all_meeting_profiles(id)
